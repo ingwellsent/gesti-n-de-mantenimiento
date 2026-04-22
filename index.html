@@ -3,254 +3,281 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GestiMantenimiento PRO</title>
+    <title>GestiMantenimiento Cloud</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root { --primary: #1a3a5f; --accent: #27ae60; --danger: #c0392b; --bg: #f4f7f6; }
         body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding-bottom: 90px; color: #333; }
-        header { background: var(--primary); color: white; padding: 10px 15px; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .nav-tools { display: flex; gap: 5px; }
-        .btn-tool { background: rgba(255,255,255,0.1); border: 1px solid white; color: white; padding: 5px 8px; border-radius: 4px; font-size: 10px; cursor: pointer; }
-        .btn-back { background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 12px; border-radius: 5px; display: none; cursor: pointer; }
-        .view { padding: 15px; display: none; animation: fadeIn 0.3s; }
+        header { background: var(--primary); color: white; padding: 15px; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .btn-back { background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 15px; border-radius: 5px; display: none; cursor: pointer; }
+        .view { padding: 15px; display: none; }
         .view.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .card { background: white; padding: 15px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); border-left: 6px solid var(--primary); }
-        .btn-group { display: flex; gap: 8px; margin-top: 12px; border-top: 1px solid #eee; padding-top: 10px; }
-        .btn { border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; flex: 1; text-align: center; }
+        .card { background: white; padding: 15px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 6px solid var(--primary); }
+        .btn-group { display: flex; gap: 10px; margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; }
+        .btn { border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; flex: 1; text-align: center; }
         .btn-edit { background: #f39c12; color: white; }
         .btn-del { background: var(--danger); color: white; }
-        .fab { position: fixed; bottom: 25px; right: 25px; background: var(--accent); color: white; border: none; width: 60px; height: 60px; border-radius: 50%; font-size: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 99; cursor: pointer; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; }
-        .modal-content { background: white; margin: 10% auto; padding: 20px; width: 85%; border-radius: 15px; box-sizing: border-box; max-height: 80vh; overflow-y: auto; }
-        input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
-        .btn-save { background: var(--primary); color: white; padding: 15px; width: 100%; border-radius: 8px; font-size: 16px; border: none; font-weight: bold; }
+        .fab { position: fixed; bottom: 25px; right: 25px; background: var(--accent); color: white; border: none; width: 65px; height: 65px; border-radius: 50%; font-size: 35px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 99; cursor: pointer; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; overflow-y: auto; }
+        .modal-content { background: white; margin: 10% auto; padding: 25px; width: 85%; border-radius: 20px; box-sizing: border-box; }
+        input, select, textarea { width: 100%; padding: 14px; margin: 10px 0; border: 1px solid #ccc; border-radius: 10px; box-sizing: border-box; font-size: 16px; }
+        .btn-save { background: var(--primary); color: white; padding: 18px; width: 100%; border-radius: 10px; font-size: 16px; border: none; font-weight: bold; cursor: pointer; }
         /* PDF */
         .pdf-box { padding: 20px; background: white; color: black; line-height: 1.4; }
-        .pdf-h { border-bottom: 2px solid var(--primary); margin-bottom: 15px; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-        .pdf-sec { margin-bottom: 12px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
-        .pdf-tag { font-weight: bold; color: var(--primary); background: #f0f4f8; display: block; padding: 3px; margin-bottom: 5px; font-size: 11px; }
-        .img-report { width: 100%; border-radius: 8px; margin-top: 10px; }
+        .pdf-h { border-bottom: 3px solid var(--primary); margin-bottom: 15px; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .pdf-sec { margin-bottom: 12px; padding: 10px; border: 1px solid #eee; border-radius: 8px; }
+        .pdf-tag { font-weight: bold; color: var(--primary); background: #f0f4f8; display: block; padding: 4px; margin-bottom: 5px; font-size: 11px; }
+        .img-report { width: 100%; border-radius: 10px; margin-top: 10px; border: 1px solid #ddd; }
+        #loading { display:none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.8); z-index:2000; justify-content:center; align-items:center; font-weight:bold; }
     </style>
 </head>
 <body>
 
+<div id="loading">SINCRONIZANDO...</div>
+
 <header>
-    <button id="btnBack" class="btn-back" onclick="navegarAtras()">←</button>
-    <h3 id="title" style="margin:0; font-size: 14px;">CLIENTES</h3>
-    <div class="nav-tools">
-        <button class="btn-tool" onclick="exportarDatos()">Backup</button>
-        <button class="btn-tool" onclick="document.getElementById('importFile').click()">Importar</button>
-        <input type="file" id="importFile" style="display:none" onchange="importarDatos(event)">
-    </div>
+    <button id="btnBack" class="btn-back" onclick="window.navegarAtras()">←</button>
+    <h2 id="title" style="margin:0; font-size: 1.1rem;">Mis Clientes (Nube)</h2>
 </header>
 
 <div id="vCli" class="view active"><div id="lCli"></div></div>
 <div id="vEq" class="view"><div id="lEq"></div></div>
 <div id="vHist" class="view"><div id="lHist"></div></div>
 
-<button class="fab" onclick="abrirForm()">+</button>
+<button class="fab" onclick="window.abrirForm()">+</button>
 
 <div id="mCli" class="modal"><div class="modal-content">
-    <h3 id="tCli">Cliente</h3>
+    <h3 id="tCli">Nuevo Cliente</h3>
     <input type="hidden" id="fCliId">
     <input type="text" id="fCliNom" placeholder="Nombre / Empresa">
-    <input type="text" id="fCliRif" placeholder="RIF / Cédula">
-    <input type="text" id="fCliUbi" placeholder="Dirección">
-    <textarea id="fCliNot" placeholder="Notas"></textarea>
-    <button class="btn-save" onclick="saveCli()">GUARDAR</button>
-    <button class="btn" onclick="closeM()" style="margin-top:5px;">CANCELAR</button>
+    <input type="text" id="fCliRif" placeholder="RIF o Cédula">
+    <input type="text" id="fCliUbi" placeholder="Ubicación">
+    <textarea id="fCliNot" placeholder="Notas adicionales"></textarea>
+    <button class="btn-save" onclick="window.saveCli()">GUARDAR EN LA NUBE</button>
+    <button class="btn" onclick="window.closeM()" style="margin-top:10px;">CANCELAR</button>
 </div></div>
 
 <div id="mEq" class="modal"><div class="modal-content">
-    <h3 id="tEq">Equipo</h3>
+    <h3 id="tEq">Nuevo Equipo</h3>
     <input type="hidden" id="fEqId">
     <input type="text" id="fEqMod" placeholder="Marca / Modelo">
     <input type="text" id="fEqCap" placeholder="Capacidad">
-    <input type="text" id="fEqGas" placeholder="Gas">
+    <input type="text" id="fEqGas" placeholder="Tipo de Gas">
     <input type="text" id="fEqSer" placeholder="Serial">
-    <textarea id="fEqNot" placeholder="Ubicación/Notas"></textarea>
-    <button class="btn-save" onclick="saveEq()">GUARDAR</button>
-    <button class="btn" onclick="closeM()" style="margin-top:5px;">CANCELAR</button>
+    <textarea id="fEqNot" placeholder="Notas del equipo"></textarea>
+    <button class="btn-save" onclick="window.saveEq()">GUARDAR EQUIPO</button>
+    <button class="btn" onclick="window.closeM()" style="margin-top:10px;">CANCELAR</button>
 </div></div>
 
 <div id="mTra" class="modal"><div class="modal-content">
-    <h3>Reporte Técnico</h3>
+    <h3>Nuevo Reporte</h3>
     <input type="date" id="fTraFec">
     <select id="fTraTip">
         <option>Mantenimiento Preventivo</option>
         <option>Reparación Correctiva</option>
         <option>Instalación</option>
     </select>
-    <textarea id="fTraDes" rows="4" placeholder="Descripción del trabajo..."></textarea>
+    <textarea id="fTraDes" rows="5" placeholder="Descripción de tareas..."></textarea>
     <input type="file" id="fTraFot" accept="image/*">
-    <button class="btn-save" onclick="saveTra()">GENERAR REPORTE</button>
-    <button class="btn" onclick="closeM()" style="margin-top:5px;">CANCELAR</button>
+    <button class="btn-save" onclick="window.saveTra()">SUBIR REPORTE</button>
+    <button class="btn" onclick="window.closeM()" style="margin-top:10px;">CANCELAR</button>
 </div></div>
 
-<script>
-    let db;
-    let curCli, curEq, view = 'vCli';
-    const DB_NAME = "GESTOR_V_FINAL_RESALDO";
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, updateDoc, doc, deleteDoc, onSnapshot, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getStorage, ref, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
 
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = (e) => {
-        let d = e.target.result;
-        d.createObjectStore("clientes", {keyPath: "id", autoIncrement: true});
-        d.createObjectStore("equipos", {keyPath: "id", autoIncrement: true});
-        d.createObjectStore("trabajos", {keyPath: "id", autoIncrement: true});
+    const firebaseConfig = {
+        apiKey: "AIzaSyAe8ez9gcWE0N3zWMmoDemaQBWyz806oo8",
+        authDomain: "gestion-de-mantenimiento-ba00c.firebaseapp.com",
+        projectId: "gestion-de-mantenimiento-ba00c",
+        storageBucket: "gestion-de-mantenimiento-ba00c.firebasestorage.app",
+        messagingSenderId: "1002409416233",
+        appId: "1:1002409416233:web:1cdb77e1dd6e475f05ae38"
     };
-    req.onsuccess = (e) => { db = e.target.result; renderCli(); };
 
-    function renderView(id, tit) {
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    let curCli = null;
+    let curEq = null;
+    let view = 'vCli';
+
+    // --- NAVEGACIÓN ---
+    window.renderView = (id, tit) => {
         view = id;
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         document.getElementById(id).classList.add('active');
-        document.getElementById('title').innerText = tit.toUpperCase();
-        document.getElementById('btnBack').style.display = (id === 'vCli') ? 'none' : 'block';
-    }
+        document.getElementById('title').innerText = tit;
+        document.getElementById('btnBack').style.display = id === 'vCli' ? 'none' : 'block';
+    };
 
-    function navegarAtras() {
-        if(curEq) { curEq = null; verEqs(curCli); }
-        else if(curCli) { curCli = null; renderView('vCli', 'CLIENTES'); renderCli(); }
-    }
+    window.navegarAtras = () => {
+        if(curEq) { curEq = null; window.verEqs(curCli); }
+        else if(curCli) { curCli = null; window.renderView('vCli', 'Mis Clientes'); }
+    };
 
-    function abrirForm() {
+    window.abrirForm = () => {
         if(view === 'vCli') { resetCli(); document.getElementById('mCli').style.display = 'block'; }
         else if(view === 'vEq') { resetEq(); document.getElementById('mEq').style.display = 'block'; }
-        else { document.getElementById('fTraDes').value = ""; document.getElementById('fTraFec').valueAsDate = new Date(); document.getElementById('mTra').style.display = 'block'; }
-    }
+        else { 
+            document.getElementById('fTraDes').value = ""; 
+            document.getElementById('fTraFec').valueAsDate = new Date();
+            document.getElementById('mTra').style.display = 'block'; 
+        }
+    };
 
-    function closeM() { document.querySelectorAll('.modal').forEach(m => m.style.display='none'); }
+    window.closeM = () => { document.querySelectorAll('.modal').forEach(m => m.style.display='none'); };
 
     // --- CLIENTES ---
-    function saveCli() {
-        let id = document.getElementById('fCliId').value;
-        let obj = { nombre: document.getElementById('fCliNom').value, rif: document.getElementById('fCliRif').value, ubi: document.getElementById('fCliUbi').value, not: document.getElementById('fCliNot').value };
-        if(!obj.nombre) return alert("Nombre obligatorio");
-        let tx = db.transaction("clientes", "readwrite");
-        if(id) { obj.id = parseInt(id); tx.objectStore("clientes").put(obj); } else { tx.objectStore("clientes").add(obj); }
-        tx.oncomplete = () => { closeM(); renderCli(); };
-    }
-
-    function renderCli() {
-        let l = document.getElementById('lCli'); l.innerHTML = "";
-        db.transaction("clientes").objectStore("clientes").getAll().onsuccess = (e) => {
-            e.target.result.forEach(c => {
-                let d = document.createElement('div');
-                d.className = 'card';
-                d.innerHTML = `<div onclick='verEqs(${JSON.stringify(c)})'><strong>${c.nombre}</strong><br><small>${c.rif}</small></div>
-                <div class="btn-group"><button class="btn btn-edit" onclick='editCli(${JSON.stringify(c)})'>EDITAR</button>
-                <button class="btn btn-del" onclick='del("clientes", ${c.id}, "cli")'>ELIMINAR</button></div>`;
-                l.appendChild(d);
-            });
+    window.saveCli = async () => {
+        const id = document.getElementById('fCliId').value;
+        const data = {
+            nombre: document.getElementById('fCliNom').value.trim(),
+            rif: document.getElementById('fCliRif').value.trim(),
+            ubi: document.getElementById('fCliUbi').value.trim(),
+            not: document.getElementById('fCliNot').value.trim()
         };
-    }
+        if(!data.nombre) return alert("Nombre requerido");
+        
+        if(id) await updateDoc(doc(db, "clientes", id), data);
+        else await addDoc(collection(db, "clientes"), data);
+        window.closeM();
+    };
+
+    onSnapshot(collection(db, "clientes"), (snap) => {
+        const l = document.getElementById('lCli'); l.innerHTML = "";
+        snap.forEach(doc => {
+            const c = { id: doc.id, ...doc.data() };
+            const d = document.createElement('div');
+            d.className = 'card';
+            d.innerHTML = `<div onclick='window.verEqs(${JSON.stringify(c)})'><strong>${c.nombre}</strong><br><small>${c.rif}</small></div>
+            <div class="btn-group"><button class="btn btn-edit" onclick='window.editCli(${JSON.stringify(c)})'>Editar</button>
+            <button class="btn btn-del" onclick='window.eliminar("clientes", "${c.id}")'>Borrar</button></div>`;
+            l.appendChild(d);
+        });
+    });
 
     // --- EQUIPOS ---
-    function verEqs(c) {
-        curCli = c; renderView('vEq', 'EQUIPOS: ' + c.nombre);
-        let l = document.getElementById('lEq'); l.innerHTML = "";
-        db.transaction("equipos").objectStore("equipos").getAll().onsuccess = (e) => {
-            e.target.result.filter(x => x.cId === c.id).forEach(eq => {
-                let d = document.createElement('div');
+    window.verEqs = (c) => {
+        curCli = c; window.renderView('vEq', 'Equipos: ' + c.nombre);
+        const q = query(collection(db, "equipos"), where("cId", "==", c.id));
+        onSnapshot(q, (snap) => {
+            const l = document.getElementById('lEq'); l.innerHTML = "";
+            snap.forEach(doc => {
+                const eq = { id: doc.id, ...doc.data() };
+                const d = document.createElement('div');
                 d.className = 'card';
-                d.innerHTML = `<div onclick='verDet(${JSON.stringify(eq)})'><strong>${eq.mod}</strong><br><small>SERIAL: ${eq.ser}</small></div>
-                <div class="btn-group"><button class="btn btn-edit" onclick='editEq(${JSON.stringify(eq)})'>EDITAR</button>
-                <button class="btn btn-del" onclick='del("equipos", ${eq.id}, "eq")'>ELIMINAR</button></div>`;
+                d.innerHTML = `<div onclick='window.verDet(${JSON.stringify(eq)})'><strong>${eq.mod}</strong><br><small>S/N: ${eq.ser}</small></div>
+                <div class="btn-group"><button class="btn btn-edit" onclick='window.editEq(${JSON.stringify(eq)})'>Editar</button>
+                <button class="btn btn-del" onclick='window.eliminar("equipos", "${eq.id}")'>Borrar</button></div>`;
                 l.appendChild(d);
             });
-        };
-    }
+        });
+    };
 
-    function saveEq() {
-        let id = document.getElementById('fEqId').value;
-        let obj = { cId: curCli.id, mod: document.getElementById('fEqMod').value, cap: document.getElementById('fEqCap').value, gas: document.getElementById('fEqGas').value, ser: document.getElementById('fEqSer').value, not: document.getElementById('fEqNot').value };
-        if(!obj.mod) return alert("Modelo obligatorio");
-        let tx = db.transaction("equipos", "readwrite");
-        if(id) { obj.id = parseInt(id); tx.objectStore("equipos").put(obj); } else { tx.objectStore("equipos").add(obj); }
-        tx.oncomplete = () => { closeM(); verEqs(curCli); };
-    }
+    window.saveEq = async () => {
+        const id = document.getElementById('fEqId').value;
+        const data = {
+            cId: curCli.id,
+            mod: document.getElementById('fEqMod').value.trim(),
+            cap: document.getElementById('fEqCap').value.trim(),
+            gas: document.getElementById('fEqGas').value.trim(),
+            ser: document.getElementById('fEqSer').value.trim(),
+            not: document.getElementById('fEqNot').value.trim()
+        };
+        if(id) await updateDoc(doc(db, "equipos", id), data);
+        else await addDoc(collection(db, "equipos"), data);
+        window.closeM();
+    };
 
     // --- TRABAJOS ---
-    function verDet(eq) { curEq = eq; renderView('vHist', eq.mod); renderHist(); }
+    window.verDet = (eq) => { curEq = eq; window.renderView('vHist', eq.mod); window.renderHist(); };
 
-    function renderHist() {
-        let l = document.getElementById('lHist'); l.innerHTML = "";
-        db.transaction("trabajos").objectStore("trabajos").getAll().onsuccess = (e) => {
-            e.target.result.filter(t => t.eId === curEq.id).reverse().forEach(t => {
-                let d = document.createElement('div');
+    window.renderHist = () => {
+        const q = query(collection(db, "trabajos"), where("eId", "==", curEq.id), orderBy("fec", "desc"));
+        onSnapshot(q, (snap) => {
+            const l = document.getElementById('lHist'); l.innerHTML = "";
+            snap.forEach(doc => {
+                const t = { id: doc.id, ...doc.data() };
+                const d = document.createElement('div');
                 d.className = 'card';
-                let fDisp = t.fec.split('-').reverse().join('/');
+                const fStr = t.fec.split('-').reverse().join('/');
                 d.innerHTML = `<div id="pdf-${t.id}" class="pdf-box">
-                    <div class="pdf-h"><h2>REPORTE</h2><strong style="color:red">${fDisp}</strong></div>
-                    <div class="pdf-sec"><span class="pdf-tag">CLIENTE</span><strong>${curCli.nombre}</strong><br>${curCli.rif}</div>
-                    <div class="pdf-sec"><span class="pdf-tag">EQUIPO</span><strong>${curEq.mod}</strong><br>S/N: ${curEq.ser} | Gas: ${curEq.gas}</div>
-                    <div class="pdf-sec"><span class="pdf-tag">TRABAJO (${t.tip})</span><div style="white-space:pre-wrap">${t.des}</div></div>
+                    <div class="pdf-h"><h2>REPORTE TÉCNICO</h2><strong style="color:var(--danger)">${fStr}</strong></div>
+                    <div class="pdf-sec"><span class="pdf-tag">CLIENTE</span><strong>${curCli.nombre}</strong><br>RIF: ${curCli.rif}</div>
+                    <div class="pdf-sec"><span class="pdf-tag">EQUIPO</span><strong>${curEq.mod}</strong><br>Serial: ${curEq.ser} | Cap: ${curEq.cap}</div>
+                    <div class="pdf-sec"><span class="pdf-tag">SERVICIO (${t.tip})</span><div style="white-space:pre-wrap">${t.des}</div></div>
                     ${t.fot ? `<img src="${t.fot}" class="img-report">` : ''}
                 </div>
-                <div class="btn-group"><button class="btn" style="background:black;color:white" onclick="genPDF(${t.id})">PDF</button>
-                <button class="btn btn-del" onclick='del("trabajos", ${t.id}, "tra")'>BORRAR</button></div>`;
+                <div class="btn-group"><button class="btn" style="background:#000;color:white" onclick="window.genPDF('${t.id}')">Descargar PDF</button>
+                <button class="btn btn-del" onclick='window.eliminar("trabajos", "${t.id}")'>Borrar</button></div>`;
                 l.appendChild(d);
             });
-        };
-    }
+        });
+    };
 
-    function saveTra() {
-        let f = document.getElementById('fTraFot').files[0];
-        const done = (img) => {
-            let tx = db.transaction("trabajos", "readwrite");
-            tx.objectStore("trabajos").add({ eId: curEq.id, tip: document.getElementById('fTraTip').value, des: document.getElementById('fTraDes').value, fot: img, fec: document.getElementById('fTraFec').value });
-            tx.oncomplete = () => { closeM(); renderHist(); };
-        };
-        if(f) { 
-            let r = new FileReader(); 
-            r.onload = (ev) => {
-                let img = new Image(); img.src = ev.target.result;
-                img.onload = () => {
-                    let cv = document.createElement('canvas'); let ctx = cv.getContext('2d');
-                    let sc = Math.min(800/img.width, 1); cv.width = img.width*sc; cv.height = img.height*sc;
-                    ctx.drawImage(img,0,0,cv.width,cv.height); done(cv.toDataURL('image/jpeg', 0.7));
-                }
-            };
-            r.readAsDataURL(f);
-        } else done(null);
-    }
+    window.saveTra = async () => {
+        document.getElementById('loading').style.display = 'flex';
+        const file = document.getElementById('fTraFot').files[0];
+        let imgUrl = null;
 
-    function genPDF(id) { let el = document.getElementById(`pdf-${id}`); html2pdf().from(el).set({ margin: 10, filename: 'Reporte.pdf', html2canvas: { scale: 2 } }).save(); }
-
-    // --- RESPALDO Y SINCRONIZACIÓN ---
-    async function exportarDatos() {
-        const data = {};
-        const stores = ["clientes", "equipos", "trabajos"];
-        for(let s of stores) {
-            data[s] = await new Promise(r => db.transaction(s).objectStore(s).getAll().onsuccess = (e) => r(e.target.result));
+        if(file) {
+            const reader = new FileReader();
+            imgUrl = await new Promise((resolve) => {
+                reader.onload = async (e) => {
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = async () => {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        const scale = Math.min(800 / img.width, 1);
+                        canvas.width = img.width * scale;
+                        canvas.height = img.height * scale;
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        const compressed = canvas.toDataURL('image/jpeg', 0.7);
+                        const storageRef = ref(storage, `fotos/${Date.now()}.jpg`);
+                        await uploadString(storageRef, compressed, 'data_url');
+                        resolve(await getDownloadURL(storageRef));
+                    };
+                };
+                reader.readAsDataURL(file);
+            });
         }
-        const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a"); a.href = url; a.download = `Backup_GestiMantenimiento_${new Date().toLocaleDateString()}.json`;
-        a.click();
-    }
 
-    function importarDatos(ev) {
-        const file = ev.target.files[0];
-        const reader = new FileReader();
-        reader.onload = async (e) => {
-            const data = JSON.parse(e.target.result);
-            for(let s in data) {
-                let tx = db.transaction(s, "readwrite");
-                data[s].forEach(item => tx.objectStore(s).put(item));
-            }
-            alert("Datos importados con éxito");
-            location.reload();
-        };
-        reader.readAsText(file);
-    }
+        await addDoc(collection(db, "trabajos"), {
+            eId: curEq.id,
+            tip: document.getElementById('fTraTip').value,
+            des: document.getElementById('fTraDes').value,
+            fec: document.getElementById('fTraFec').value,
+            fot: imgUrl
+        });
 
-    // --- UTILIDADES ---
-    function del(st, id, type) { if(confirm("¿Eliminar?")) { db.transaction(st, "readwrite").objectStore(st).delete(id).oncomplete = () => { if(type==='cli') renderCli(); else if(type==='eq') verEqs(curCli); else renderHist(); }; } }
-    function editCli(c) { document.getElementById('fCliId').value=c.id; document.getElementById('fCliNom').value=c.nombre; document.getElementById('fCliRif').value=c.rif; document.getElementById('fCliUbi').value=c.ubi; document.getElementById('fCliNot').value=c.not; document.getElementById('mCli').style.display='block'; }
-    function editEq(e) { document.getElementById('fEqId').value=e.id; document.getElementById('fEqMod').value=e.mod; document.getElementById('fEqCap').value=e.cap; document.getElementById('fEqGas').value=e.gas; document.getElementById('fEqSer').value=e.ser; document.getElementById('fEqNot').value=e.not; document.getElementById('mEq').style.display='block'; }
+        document.getElementById('loading').style.display = 'none';
+        window.closeM();
+    };
+
+    window.genPDF = (id) => {
+        const el = document.getElementById(`pdf-${id}`);
+        html2pdf().from(el).set({ margin:10, filename:`Reporte_${curCli.nombre}.pdf`, html2canvas:{scale:2, useCORS: true} }).save();
+    };
+
+    window.eliminar = async (coll, id) => { if(confirm("¿Eliminar para siempre de la nube?")) await deleteDoc(doc(db, coll, id)); };
+
+    // --- FORM HELPERS ---
+    window.editCli = (c) => { 
+        document.getElementById('fCliId').value=c.id; document.getElementById('fCliNom').value=c.nombre; 
+        document.getElementById('fCliRif').value=c.rif; document.getElementById('fCliUbi').value=c.ubi; 
+        document.getElementById('fCliNot').value=c.not; document.getElementById('mCli').style.display='block'; 
+    };
+    window.editEq = (e) => { 
+        document.getElementById('fEqId').value=e.id; document.getElementById('fEqMod').value=e.mod; 
+        document.getElementById('fEqCap').value=e.cap; document.getElementById('fEqGas').value=e.gas; 
+        document.getElementById('fEqSer').value=e.ser; document.getElementById('fEqNot').value=e.not; 
+        document.getElementById('mEq').style.display='block'; 
+    };
     function resetCli() { document.getElementById('fCliId').value=""; document.getElementById('fCliNom').value=""; document.getElementById('fCliRif').value=""; document.getElementById('fCliUbi').value=""; document.getElementById('fCliNot').value=""; }
     function resetEq() { document.getElementById('fEqId').value=""; document.getElementById('fEqMod').value=""; document.getElementById('fEqCap').value=""; document.getElementById('fEqGas').value=""; document.getElementById('fEqSer').value=""; document.getElementById('fEqNot').value=""; }
 </script>
