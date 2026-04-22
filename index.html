@@ -3,41 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GestiMantenimiento Cloud</title>
+    <title>GestiMantenimiento Cloud v2</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root { --primary: #1a3a5f; --accent: #27ae60; --danger: #c0392b; --bg: #f4f7f6; }
-        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding-bottom: 90px; color: #333; }
-        header { background: var(--primary); color: white; padding: 15px; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding-bottom: 90px; }
+        header { background: var(--primary); color: white; padding: 15px; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 10px; }
         .btn-back { background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 15px; border-radius: 5px; display: none; cursor: pointer; }
         .view { padding: 15px; display: none; }
         .view.active { display: block; }
-        .card { background: white; padding: 15px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 6px solid var(--primary); }
+        .card { background: white; padding: 15px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border-left: 6px solid var(--primary); }
         .btn-group { display: flex; gap: 10px; margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; }
         .btn { border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; flex: 1; text-align: center; }
         .btn-edit { background: #f39c12; color: white; }
         .btn-del { background: var(--danger); color: white; }
-        .fab { position: fixed; bottom: 25px; right: 25px; background: var(--accent); color: white; border: none; width: 65px; height: 65px; border-radius: 50%; font-size: 35px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 99; cursor: pointer; }
+        .fab { position: fixed; bottom: 25px; right: 25px; background: var(--accent); color: white; border: none; width: 65px; height: 65px; border-radius: 50%; font-size: 35px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 99; }
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; overflow-y: auto; }
         .modal-content { background: white; margin: 10% auto; padding: 25px; width: 85%; border-radius: 20px; box-sizing: border-box; }
         input, select, textarea { width: 100%; padding: 14px; margin: 10px 0; border: 1px solid #ccc; border-radius: 10px; box-sizing: border-box; font-size: 16px; }
-        .btn-save { background: var(--primary); color: white; padding: 18px; width: 100%; border-radius: 10px; font-size: 16px; border: none; font-weight: bold; cursor: pointer; }
-        /* PDF */
-        .pdf-box { padding: 20px; background: white; color: black; line-height: 1.4; }
+        .btn-save { background: var(--primary); color: white; padding: 18px; width: 100%; border-radius: 10px; font-size: 16px; border: none; font-weight: bold; }
+        .pdf-box { padding: 20px; background: white; color: black; }
         .pdf-h { border-bottom: 3px solid var(--primary); margin-bottom: 15px; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
         .pdf-sec { margin-bottom: 12px; padding: 10px; border: 1px solid #eee; border-radius: 8px; }
         .pdf-tag { font-weight: bold; color: var(--primary); background: #f0f4f8; display: block; padding: 4px; margin-bottom: 5px; font-size: 11px; }
-        .img-report { width: 100%; border-radius: 10px; margin-top: 10px; border: 1px solid #ddd; }
-        #loading { display:none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.8); z-index:2000; justify-content:center; align-items:center; font-weight:bold; }
+        .img-report { width: 100%; border-radius: 10px; margin-top: 10px; }
+        #loading { display:none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.9); z-index:2000; justify-content:center; align-items:center; flex-direction:column; }
     </style>
 </head>
 <body>
 
-<div id="loading">SINCRONIZANDO...</div>
+<div id="loading">
+    <div style="border: 4px solid #f3f3f3; border-top: 4px solid #1a3a5f; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite;"></div>
+    <p>SUBIENDO REPORTE Y FOTO...</p>
+</div>
+
+<style>@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }</style>
 
 <header>
     <button id="btnBack" class="btn-back" onclick="window.navegarAtras()">←</button>
-    <h2 id="title" style="margin:0; font-size: 1.1rem;">Mis Clientes (Nube)</h2>
+    <h2 id="title" style="margin:0; font-size: 1.1rem;">Mis Clientes</h2>
 </header>
 
 <div id="vCli" class="view active"><div id="lCli"></div></div>
@@ -47,30 +51,30 @@
 <button class="fab" onclick="window.abrirForm()">+</button>
 
 <div id="mCli" class="modal"><div class="modal-content">
-    <h3 id="tCli">Nuevo Cliente</h3>
+    <h3 id="tCli">Registrar Cliente</h3>
     <input type="hidden" id="fCliId">
     <input type="text" id="fCliNom" placeholder="Nombre / Empresa">
     <input type="text" id="fCliRif" placeholder="RIF o Cédula">
     <input type="text" id="fCliUbi" placeholder="Ubicación">
-    <textarea id="fCliNot" placeholder="Notas adicionales"></textarea>
-    <button class="btn-save" onclick="window.saveCli()">GUARDAR EN LA NUBE</button>
-    <button class="btn" onclick="window.closeM()" style="margin-top:10px;">CANCELAR</button>
+    <textarea id="fCliNot" placeholder="Notas"></textarea>
+    <button class="btn-save" onclick="window.saveCli()">GUARDAR CLIENTE</button>
+    <button class="btn" onclick="window.closeM()" style="margin-top:10px;">CERRAR</button>
 </div></div>
 
 <div id="mEq" class="modal"><div class="modal-content">
-    <h3 id="tEq">Nuevo Equipo</h3>
+    <h3 id="tEq">Registrar Equipo</h3>
     <input type="hidden" id="fEqId">
     <input type="text" id="fEqMod" placeholder="Marca / Modelo">
     <input type="text" id="fEqCap" placeholder="Capacidad">
-    <input type="text" id="fEqGas" placeholder="Tipo de Gas">
+    <input type="text" id="fEqGas" placeholder="Gas">
     <input type="text" id="fEqSer" placeholder="Serial">
     <textarea id="fEqNot" placeholder="Notas del equipo"></textarea>
     <button class="btn-save" onclick="window.saveEq()">GUARDAR EQUIPO</button>
-    <button class="btn" onclick="window.closeM()" style="margin-top:10px;">CANCELAR</button>
+    <button class="btn" onclick="window.closeM()" style="margin-top:10px;">CERRAR</button>
 </div></div>
 
 <div id="mTra" class="modal"><div class="modal-content">
-    <h3>Nuevo Reporte</h3>
+    <h3>Nuevo Reporte de Trabajo</h3>
     <input type="date" id="fTraFec">
     <select id="fTraTip">
         <option>Mantenimiento Preventivo</option>
@@ -78,14 +82,15 @@
         <option>Instalación</option>
     </select>
     <textarea id="fTraDes" rows="5" placeholder="Descripción de tareas..."></textarea>
+    <p style="font-size:12px; color:#666;">Foto del equipo/trabajo:</p>
     <input type="file" id="fTraFot" accept="image/*">
-    <button class="btn-save" onclick="window.saveTra()">SUBIR REPORTE</button>
+    <button class="btn-save" onclick="window.saveTra()">SUBIR A LA NUBE</button>
     <button class="btn" onclick="window.closeM()" style="margin-top:10px;">CANCELAR</button>
 </div></div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getFirestore, collection, addDoc, updateDoc, doc, deleteDoc, onSnapshot, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, updateDoc, doc, deleteDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
     import { getStorage, ref, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
 
     const firebaseConfig = {
@@ -105,7 +110,6 @@
     let curEq = null;
     let view = 'vCli';
 
-    // --- NAVEGACIÓN ---
     window.renderView = (id, tit) => {
         view = id;
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -133,26 +137,26 @@
 
     // --- CLIENTES ---
     window.saveCli = async () => {
-        const id = document.getElementById('fCliId').value;
-        const data = {
-            nombre: document.getElementById('fCliNom').value.trim(),
-            rif: document.getElementById('fCliRif').value.trim(),
-            ubi: document.getElementById('fCliUbi').value.trim(),
-            not: document.getElementById('fCliNot').value.trim()
-        };
-        if(!data.nombre) return alert("Nombre requerido");
-        
-        if(id) await updateDoc(doc(db, "clientes", id), data);
-        else await addDoc(collection(db, "clientes"), data);
-        window.closeM();
+        try {
+            const id = document.getElementById('fCliId').value;
+            const data = {
+                nombre: document.getElementById('fCliNom').value.trim(),
+                rif: document.getElementById('fCliRif').value.trim(),
+                ubi: document.getElementById('fCliUbi').value.trim(),
+                not: document.getElementById('fCliNot').value.trim()
+            };
+            if(!data.nombre) return alert("El nombre es obligatorio");
+            if(id) await updateDoc(doc(db, "clientes", id), data);
+            else await addDoc(collection(db, "clientes"), data);
+            window.closeM();
+        } catch (e) { alert("Error al guardar cliente: " + e.message); }
     };
 
     onSnapshot(collection(db, "clientes"), (snap) => {
         const l = document.getElementById('lCli'); l.innerHTML = "";
         snap.forEach(doc => {
             const c = { id: doc.id, ...doc.data() };
-            const d = document.createElement('div');
-            d.className = 'card';
+            const d = document.createElement('div'); d.className = 'card';
             d.innerHTML = `<div onclick='window.verEqs(${JSON.stringify(c)})'><strong>${c.nombre}</strong><br><small>${c.rif}</small></div>
             <div class="btn-group"><button class="btn btn-edit" onclick='window.editCli(${JSON.stringify(c)})'>Editar</button>
             <button class="btn btn-del" onclick='window.eliminar("clientes", "${c.id}")'>Borrar</button></div>`;
@@ -168,8 +172,7 @@
             const l = document.getElementById('lEq'); l.innerHTML = "";
             snap.forEach(doc => {
                 const eq = { id: doc.id, ...doc.data() };
-                const d = document.createElement('div');
-                d.className = 'card';
+                const d = document.createElement('div'); d.className = 'card';
                 d.innerHTML = `<div onclick='window.verDet(${JSON.stringify(eq)})'><strong>${eq.mod}</strong><br><small>S/N: ${eq.ser}</small></div>
                 <div class="btn-group"><button class="btn btn-edit" onclick='window.editEq(${JSON.stringify(eq)})'>Editar</button>
                 <button class="btn btn-del" onclick='window.eliminar("equipos", "${eq.id}")'>Borrar</button></div>`;
@@ -179,40 +182,47 @@
     };
 
     window.saveEq = async () => {
-        const id = document.getElementById('fEqId').value;
-        const data = {
-            cId: curCli.id,
-            mod: document.getElementById('fEqMod').value.trim(),
-            cap: document.getElementById('fEqCap').value.trim(),
-            gas: document.getElementById('fEqGas').value.trim(),
-            ser: document.getElementById('fEqSer').value.trim(),
-            not: document.getElementById('fEqNot').value.trim()
-        };
-        if(id) await updateDoc(doc(db, "equipos", id), data);
-        else await addDoc(collection(db, "equipos"), data);
-        window.closeM();
+        try {
+            const id = document.getElementById('fEqId').value;
+            const data = {
+                cId: curCli.id,
+                mod: document.getElementById('fEqMod').value.trim(),
+                cap: document.getElementById('fEqCap').value.trim(),
+                gas: document.getElementById('fEqGas').value.trim(),
+                ser: document.getElementById('fEqSer').value.trim(),
+                not: document.getElementById('fEqNot').value.trim()
+            };
+            if(id) await updateDoc(doc(db, "equipos", id), data);
+            else await addDoc(collection(db, "equipos"), data);
+            window.closeM();
+        } catch (e) { alert("Error en equipo: " + e.message); }
     };
 
     // --- TRABAJOS ---
     window.verDet = (eq) => { curEq = eq; window.renderView('vHist', eq.mod); window.renderHist(); };
 
     window.renderHist = () => {
-        const q = query(collection(db, "trabajos"), where("eId", "==", curEq.id), orderBy("fec", "desc"));
+        // Quitamos el orderBy aquí para evitar el error de índice de Firebase
+        const q = query(collection(db, "trabajos"), where("eId", "==", curEq.id));
         onSnapshot(q, (snap) => {
             const l = document.getElementById('lHist'); l.innerHTML = "";
-            snap.forEach(doc => {
-                const t = { id: doc.id, ...doc.data() };
-                const d = document.createElement('div');
-                d.className = 'card';
+            let trabajos = [];
+            snap.forEach(doc => trabajos.push({ id: doc.id, ...doc.data() }));
+            
+            // Ordenamos localmente por fecha (descendente)
+            trabajos.sort((a,b) => new Date(b.fec) - new Date(a.fec));
+
+            trabajos.forEach(t => {
+                const d = document.createElement('div'); d.className = 'card';
                 const fStr = t.fec.split('-').reverse().join('/');
                 d.innerHTML = `<div id="pdf-${t.id}" class="pdf-box">
-                    <div class="pdf-h"><h2>REPORTE TÉCNICO</h2><strong style="color:var(--danger)">${fStr}</strong></div>
+                    <div class="pdf-h"><h2>INFORME TÉCNICO</h2><strong style="color:var(--danger)">${fStr}</strong></div>
                     <div class="pdf-sec"><span class="pdf-tag">CLIENTE</span><strong>${curCli.nombre}</strong><br>RIF: ${curCli.rif}</div>
                     <div class="pdf-sec"><span class="pdf-tag">EQUIPO</span><strong>${curEq.mod}</strong><br>Serial: ${curEq.ser} | Cap: ${curEq.cap}</div>
                     <div class="pdf-sec"><span class="pdf-tag">SERVICIO (${t.tip})</span><div style="white-space:pre-wrap">${t.des}</div></div>
-                    ${t.fot ? `<img src="${t.fot}" class="img-report">` : ''}
+                    ${t.fot ? `<img src="${t.fot}" class="img-report" crossorigin="anonymous">` : ''}
                 </div>
-                <div class="btn-group"><button class="btn" style="background:#000;color:white" onclick="window.genPDF('${t.id}')">Descargar PDF</button>
+                <div class="btn-group"><button class="btn" style="background:#000;color:white" onclick="window.genPDF('${t.id}')">PDF</button>
                 <button class="btn btn-del" onclick='window.eliminar("trabajos", "${t.id}")'>Borrar</button></div>`;
                 l.appendChild(d);
             });
@@ -220,53 +230,61 @@
     };
 
     window.saveTra = async () => {
+        const fec = document.getElementById('fTraFec').value;
+        const des = document.getElementById('fTraDes').value.trim();
+        if(!fec || !des) return alert("Fecha y Descripción son obligatorias");
+
         document.getElementById('loading').style.display = 'flex';
         const file = document.getElementById('fTraFot').files[0];
         let imgUrl = null;
 
-        if(file) {
-            const reader = new FileReader();
-            imgUrl = await new Promise((resolve) => {
-                reader.onload = async (e) => {
-                    const img = new Image();
-                    img.src = e.target.result;
-                    img.onload = async () => {
-                        const canvas = document.createElement('canvas');
-                        const ctx = canvas.getContext('2d');
-                        const scale = Math.min(800 / img.width, 1);
-                        canvas.width = img.width * scale;
-                        canvas.height = img.height * scale;
-                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                        const compressed = canvas.toDataURL('image/jpeg', 0.7);
-                        const storageRef = ref(storage, `fotos/${Date.now()}.jpg`);
-                        await uploadString(storageRef, compressed, 'data_url');
-                        resolve(await getDownloadURL(storageRef));
+        try {
+            if(file) {
+                imgUrl = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.readAsDataURL(file);
+                    reader.onload = async (e) => {
+                        const img = new Image();
+                        img.src = e.target.result;
+                        img.onload = async () => {
+                            const canvas = document.createElement('canvas');
+                            const scale = Math.min(800 / img.width, 1);
+                            canvas.width = img.width * scale;
+                            canvas.height = img.height * scale;
+                            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                            const compressed = canvas.toDataURL('image/jpeg', 0.7);
+                            const storageRef = ref(storage, `fotos/${Date.now()}.jpg`);
+                            try {
+                                await uploadString(storageRef, compressed, 'data_url');
+                                resolve(await getDownloadURL(storageRef));
+                            } catch (err) { reject(err); }
+                        };
                     };
-                };
-                reader.readAsDataURL(file);
+                });
+            }
+
+            await addDoc(collection(db, "trabajos"), {
+                eId: curEq.id,
+                tip: document.getElementById('fTraTip').value,
+                des: des,
+                fec: fec,
+                fot: imgUrl
             });
+            window.closeM();
+        } catch (e) {
+            alert("ERROR CRÍTICO: " + e.message + ". Revisa las reglas de Storage en Firebase.");
+        } finally {
+            document.getElementById('loading').style.display = 'none';
         }
-
-        await addDoc(collection(db, "trabajos"), {
-            eId: curEq.id,
-            tip: document.getElementById('fTraTip').value,
-            des: document.getElementById('fTraDes').value,
-            fec: document.getElementById('fTraFec').value,
-            fot: imgUrl
-        });
-
-        document.getElementById('loading').style.display = 'none';
-        window.closeM();
     };
 
     window.genPDF = (id) => {
         const el = document.getElementById(`pdf-${id}`);
-        html2pdf().from(el).set({ margin:10, filename:`Reporte_${curCli.nombre}.pdf`, html2canvas:{scale:2, useCORS: true} }).save();
+        html2pdf().from(el).set({ margin:10, filename:`Reporte.pdf`, html2canvas:{scale:2, useCORS: true} }).save();
     };
 
-    window.eliminar = async (coll, id) => { if(confirm("¿Eliminar para siempre de la nube?")) await deleteDoc(doc(db, coll, id)); };
+    window.eliminar = async (coll, id) => { if(confirm("¿Eliminar de la nube?")) await deleteDoc(doc(db, coll, id)); };
 
-    // --- FORM HELPERS ---
     window.editCli = (c) => { 
         document.getElementById('fCliId').value=c.id; document.getElementById('fCliNom').value=c.nombre; 
         document.getElementById('fCliRif').value=c.rif; document.getElementById('fCliUbi').value=c.ubi; 
